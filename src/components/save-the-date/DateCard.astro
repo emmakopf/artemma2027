@@ -1,0 +1,442 @@
+---
+import { getDictionary, type Lang } from '../../i18n';
+import { COUPLE, WEDDING_DATE } from '../../site';
+import { almanac, ZODIAC, type Pillar } from './almanac';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const t = getDictionary(lang).saveTheDate.date;
+
+// A page from a Chinese tear-off calendar, so it's bilingual whichever language is chosen.
+const date = new Date(`${WEDDING_DATE}T00:00:00Z`);
+const format = (locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(date);
+
+const day = almanac(WEDDING_DATE);
+const meaning = (pillar: Pillar) => `${t.elements[pillar.element]} ${t.animals[pillar.animal]}`;
+const pillars = [
+  { label: t.almanac.year, hanzi: day.year.hanzi, meaning: meaning(day.year) },
+  { label: t.almanac.month, hanzi: day.month.hanzi, meaning: meaning(day.month) },
+  { label: t.almanac.day, hanzi: day.day.hanzi, meaning: meaning(day.day) },
+  { label: t.almanac.clash, hanzi: `冲${ZODIAC[day.clash]}`, meaning: t.animals[day.clash] },
+];
+
+// The frame's top-left corner on a grid of line gaps (see .box). Each of the two lines runs in from
+// the top edge, loops into a square that crosses itself and the other line, and runs out down the left.
+const CORNER_LINES = ['M6.5 0H5V3H1V1H3V5H0V6.5', 'M6.5 1H6V4H0V0H4V6H1V6.5'];
+const CORNERS = ['tl', 'tr', 'bl', 'br'];
+
+// Plum blossom line drawing beside the day number, in a 30 x 60 box.
+const BOUGHS = [
+  'M3 60C6 52 4 45 9 38S19 27 18 20 21 9 27 3',
+  'M9 38C5 33 4 28 2 22',
+  'M18 21C23 19 26 20 29 16',
+  'M5.5 55C8 52 8 50 6 49',
+];
+const BUDS = [
+  [29.2, 15.6, 1.1],
+  [13.5, 26, 0.9],
+  [21.6, 9.4, 1],
+];
+const round = (n: number) => Math.round(n * 100) / 100;
+const FLOWERS = (
+  [
+    [10, 34, 4.8, 10],
+    [18.5, 18, 4.2, -20],
+    [26, 5.5, 3.2, 30],
+    [3.5, 23, 2.9, 5],
+    [6, 49, 2.6, 40],
+  ] as const
+).map(([x, y, r, turn]) => {
+  const around = (count: number, distance: number, offset: number) =>
+    Array.from({ length: count }, (_, k) => {
+      const angle = turn + offset + (k * 360) / count;
+      const radians = (angle * Math.PI) / 180;
+      return { x: round(x + distance * Math.cos(radians)), y: round(y + distance * Math.sin(radians)), angle };
+    });
+  return { x, y, r, petals: around(5, 0.55 * r, 0), stamens: around(7, 0.42 * r, 25) };
+});
+---
+
+<article class="calendar" id={id}>
+  <header class="box month">
+    {
+      CORNERS.map((corner) => (
+        <svg class={`corner corner--${corner}`} viewBox="-0.5 -0.5 7 7" aria-hidden="true">
+          {CORNER_LINES.map((d) => (
+            <path d={d} />
+          ))}
+        </svg>
+      ))
+    }
+    <span>{format('en', { year: 'numeric' })}</span>
+    <span>{format('en', { month: 'long' })}</span>
+    <span lang="zh-Hans">{format('zh-Hans', { month: 'long' })}</span>
+  </header>
+
+  <div class="day">
+    {
+      ['left', 'right'].map((side) => (
+        <svg class={`sprig sprig--${side}`} viewBox="-1 -1 32 62" aria-hidden="true">
+          {BOUGHS.map((d) => (
+            <path d={d} />
+          ))}
+          {BUDS.map(([cx, cy, r]) => (
+            <circle class="bud" cx={cx} cy={cy} r={r} />
+          ))}
+          {FLOWERS.map((flower) => (
+            <g>
+              {flower.petals.map((petal) => (
+                <ellipse
+                  class="petal"
+                  cx={petal.x}
+                  cy={petal.y}
+                  rx={round(0.52 * flower.r)}
+                  ry={round(0.44 * flower.r)}
+                  transform={`rotate(${petal.angle} ${petal.x} ${petal.y})`}
+                />
+              ))}
+              {flower.stamens.map((stamen) => (
+                <>
+                  <path d={`M${flower.x} ${flower.y}L${stamen.x} ${stamen.y}`} />
+                  <circle class="anther" cx={stamen.x} cy={stamen.y} r={round(0.09 * flower.r)} />
+                </>
+              ))}
+            </g>
+          ))}
+        </svg>
+      ))
+    }
+    <time class="numeral" datetime={WEDDING_DATE}>{format('en', { day: 'numeric' })}</time>
+  </div>
+
+  <section class="box details">
+    {
+      CORNERS.map((corner) => (
+        <svg class={`corner corner--${corner}`} viewBox="-0.5 -0.5 7 7" aria-hidden="true">
+          {CORNER_LINES.map((d) => (
+            <path d={d} />
+          ))}
+        </svg>
+      ))
+    }
+    <p class="weekday">
+      <span>{format('en', { weekday: 'long' })}</span>
+      <span lang="zh-Hans">{format('zh-Hans', { weekday: 'long' })}</span>
+      <span class="lunar"><small>{t.lunar}</small> <span lang="zh-Hans">{day.lunar}</span></span>
+    </p>
+    <div class="invite">
+      <h2 class="title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+      <p class="names">
+        {COUPLE.first}
+        <span class="xi" lang="zh-Hans" aria-hidden="true">囍</span>
+        <span class="visually-hidden">&amp;</span>
+        {COUPLE.second}
+      </p>
+    </div>
+    <dl class="almanac">
+      {
+        pillars.map((pillar) => (
+          <div>
+            <dt>{pillar.label}</dt>
+            <dd class="hanzi" lang="zh-Hans">
+              {pillar.hanzi}
+            </dd>
+            <dd class="meaning">{pillar.meaning}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <p class="note">{t.note}</p>
+</article>
+
+<style>
+  /* Sized in --u (1% of the envelope stage) so the card scales with it; the card is 38 x 51. */
+  .calendar {
+    --rule: 2px;
+    --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .2 60 0 0 0 -40.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    gap: calc(0.9 * var(--u));
+    height: 100%;
+    padding: calc(1.9 * var(--u)) calc(2.2 * var(--u)) calc(1.5 * var(--u));
+    background: var(--paper);
+    color: var(--burgundy);
+    font-family: var(--font-cjk);
+    text-align: center;
+  }
+
+  /* Flecked, recycled-looking card */
+  .calendar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--speckle) 0 0 / calc(30 * var(--u));
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .corner path,
+  .sprig :is(path, circle, ellipse) {
+    fill: none;
+    stroke: currentColor;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .corner path {
+    stroke-width: var(--rule);
+  }
+
+  .sprig :is(path, circle, ellipse) {
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+  }
+
+  .sprig :is(.petal, .bud) {
+    fill: var(--paper);
+  }
+
+  .sprig .anther {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  /*
+   * A double-line frame with interlocking key-fret corners. The corners are SVGs and the straight
+   * runs between them are background lines, so the frame fits a box of any size. --g is the gap
+   * between the two lines; each corner is 7g square, with the outer line 0.5g in from the edge.
+   */
+  .box {
+    --g: calc(0.4 * var(--u));
+    --line: linear-gradient(currentColor 0 0);
+    --run: calc(100% - 14 * var(--g) + 2px);
+    --start: calc(7 * var(--g) - 1px);
+    --outer: calc(0.5 * var(--g) - var(--rule) / 2);
+    --inner: calc(1.5 * var(--g) - var(--rule) / 2);
+
+    position: relative;
+    min-height: calc(14 * var(--g));
+    padding: calc(1.5 * var(--g));
+    background:
+      var(--line) left var(--start) top var(--outer) / var(--run) var(--rule),
+      var(--line) left var(--start) top var(--inner) / var(--run) var(--rule),
+      var(--line) left var(--start) bottom var(--outer) / var(--run) var(--rule),
+      var(--line) left var(--start) bottom var(--inner) / var(--run) var(--rule),
+      var(--line) left var(--outer) top var(--start) / var(--rule) var(--run),
+      var(--line) left var(--inner) top var(--start) / var(--rule) var(--run),
+      var(--line) right var(--outer) top var(--start) / var(--rule) var(--run),
+      var(--line) right var(--inner) top var(--start) / var(--rule) var(--run);
+    background-repeat: no-repeat;
+  }
+
+  .corner {
+    position: absolute;
+    width: calc(7 * var(--g));
+    height: calc(7 * var(--g));
+  }
+
+  .corner--tl,
+  .corner--tr {
+    top: 0;
+  }
+
+  .corner--bl,
+  .corner--br {
+    bottom: 0;
+  }
+
+  .corner--tl,
+  .corner--bl {
+    left: 0;
+  }
+
+  .corner--tr,
+  .corner--br {
+    right: 0;
+  }
+
+  .corner--tr {
+    scale: -1 1;
+  }
+
+  .corner--bl {
+    scale: 1 -1;
+  }
+
+  .corner--br {
+    scale: -1 -1;
+  }
+
+  .month,
+  .weekday {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: calc(1.4 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .month {
+    padding: calc(1.75 * var(--u)) calc(3 * var(--u));
+    font-size: calc(1.75 * var(--u));
+  }
+
+  .day {
+    display: grid;
+    position: relative;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+  }
+
+  .numeral {
+    position: relative;
+    font-size: calc(16 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.8;
+  }
+
+  .sprig {
+    position: absolute;
+    top: 0;
+    left: calc(-0.4 * var(--u));
+    width: calc(9.5 * var(--u));
+    height: 100%;
+    opacity: 0.8;
+  }
+
+  .sprig--right {
+    right: calc(-0.4 * var(--u));
+    left: auto;
+    scale: -1 1;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Inline padding keeps the text clear of the frame's top corners */
+  .weekday {
+    gap: calc(1.1 * var(--u));
+    padding: calc(1 * var(--u)) calc(2.2 * var(--u)) calc(0.85 * var(--u));
+    border-bottom: 1px solid;
+    font-size: calc(1.4 * var(--u));
+  }
+
+  .weekday > span {
+    white-space: nowrap;
+  }
+
+  .lunar {
+    padding-left: calc(1.4 * var(--u));
+    border-left: 1px solid;
+  }
+
+  .lunar small,
+  .almanac dt {
+    color: rgb(49 44 48 / 0.75);
+    font: 500 calc(0.66 * var(--u)) / 1 var(--font-sans);
+    letter-spacing: 0.22em;
+  }
+
+  .lunar small {
+    margin-right: 0.5em;
+    vertical-align: 0.25em;
+  }
+
+  .invite {
+    padding: calc(1.1 * var(--u)) calc(2 * var(--u)) calc(1 * var(--u));
+  }
+
+  .title {
+    font: italic 500 calc(2.8 * var(--u)) / 1 var(--font-serif);
+  }
+
+  .lead {
+    margin-top: calc(0.6 * var(--u));
+    color: rgb(49 44 48 / 0.75);
+    font: 500 calc(0.72 * var(--u)) / 1.4 var(--font-sans);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .names {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(1.4 * var(--u));
+    margin-top: calc(0.7 * var(--u));
+    font-size: calc(1.8 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .xi {
+    display: inline-grid;
+    place-items: center;
+    width: calc(3.3 * var(--u));
+    aspect-ratio: 1;
+    border: var(--rule) solid;
+    border-radius: 50%;
+    font-size: calc(2 * var(--u));
+    letter-spacing: 0;
+  }
+
+  .almanac {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    border-top: 1px solid;
+  }
+
+  .almanac div {
+    padding: calc(1 * var(--u)) calc(0.4 * var(--u)) calc(1.4 * var(--u));
+  }
+
+  .almanac div + div {
+    border-left: 1px solid;
+  }
+
+  .almanac dt {
+    text-transform: uppercase;
+  }
+
+  .almanac dd {
+    margin: 0;
+  }
+
+  .hanzi {
+    margin-top: calc(0.6 * var(--u));
+    font-size: calc(2 * var(--u));
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .meaning {
+    margin-top: calc(0.3 * var(--u));
+    color: rgb(49 44 48 / 0.85);
+    font: italic 500 calc(1.05 * var(--u)) / 1.15 var(--font-serif);
+  }
+
+  .note {
+    font: 500 calc(0.8 * var(--u)) / 1 var(--font-sans);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+</style>

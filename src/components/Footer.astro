@@ -1,0 +1,67 @@
+---
+import { getDictionary, localizePath, type Lang } from '../i18n';
+import { COUPLE, NAV, PAGE_PATHS } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+---
+
+<footer class="site-footer">
+  <span class="seal seal--light" aria-hidden="true">囍</span>
+  <p class="names">{COUPLE.first} &amp; {COUPLE.second}</p>
+  <ul class="links">
+    {
+      NAV.filter((key) => key !== 'home').map((key) => (
+        <li>
+          <a href={localizePath(lang, PAGE_PATHS[key])}>{t.nav[key]}</a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="note">{t.year} · {t.footer.note}</p>
+</footer>
+
+<style>
+  .site-footer {
+    padding: 56px var(--gutter) 48px;
+    background: var(--ink);
+    color: var(--cream);
+    text-align: center;
+  }
+
+  .seal {
+    margin-bottom: 16px;
+  }
+
+  .names {
+    font-size: 1.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 22px;
+    margin: 22px 0 26px;
+    color: var(--blue);
+    font: 500 0.7rem var(--font-sans);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .links a:hover {
+    color: var(--cream);
+  }
+
+  .note {
+    font-size: 1.05rem;
+    font-style: italic;
+    opacity: 0.7;
+  }
+</style>

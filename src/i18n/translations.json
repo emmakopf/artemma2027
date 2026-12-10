@@ -1,0 +1,344 @@
+{
+  "en": {
+    "year": "2027",
+    "meta": {
+      "description": "Join us for our Chinese wedding banquet in 2027."
+    },
+    "language": {
+      "label": "Language",
+      "en": "EN",
+      "cn": "中文"
+    },
+    "menu": {
+      "label": "Main",
+      "toggle": "Menu"
+    },
+    "nav": {
+      "home": "Home",
+      "ourStory": "Our Story",
+      "schedule": "Schedule",
+      "travel": "Travel",
+      "dressCode": "Dress Code",
+      "faq": "FAQ",
+      "registry": "Registry",
+      "rsvp": "RSVP",
+      "contact": "Contact"
+    },
+    "home": {
+      "hero": {
+        "eyebrowAccent": "婚宴",
+        "eyebrow": "A Chinese Wedding Banquet",
+        "lede": "Join us for an evening of family, ten courses, and far too many toasts as we celebrate our marriage.",
+        "dateTba": "Date & venue to be announced",
+        "rsvp": "RSVP",
+        "story": "Our Story",
+        "photoAlt": "The two of us"
+      },
+      "story": {
+        "eyebrow": "Our Story",
+        "title": "A little about us",
+        "chapters": {
+          "howWeMet": "How we met",
+          "lifeTogether": "Our life together",
+          "proposal": "The proposal"
+        },
+        "link": "Read our story"
+      },
+      "schedule": {
+        "eyebrow": "Schedule",
+        "title": "The evening at a glance",
+        "intro": "The full timeline will be shared closer to the day.",
+        "items": [
+          {
+            "time": "Time TBA",
+            "title": "Guest arrival"
+          },
+          {
+            "time": "Time TBA",
+            "title": "Banquet dinner"
+          },
+          {
+            "time": "Time TBA",
+            "title": "Toasts & celebration"
+          }
+        ],
+        "link": "Full schedule"
+      },
+      "travel": {
+        "eyebrow": "Travel",
+        "title": "Getting there",
+        "items": [
+          {
+            "title": "The venue",
+            "text": "To be announced"
+          },
+          {
+            "title": "Getting around",
+            "text": "Directions & parking coming soon"
+          },
+          {
+            "title": "Where to stay",
+            "text": "Hotel suggestions coming soon"
+          }
+        ],
+        "link": "Travel details"
+      },
+      "rsvp": {
+        "eyebrow": "Kindly reply",
+        "title": "Will you join us at the table?",
+        "button": "RSVP"
+      },
+      "contact": {
+        "eyebrow": "Contact",
+        "title": "Questions?",
+        "text": "We're happy to help with anything you need before the big day.",
+        "link": "Get in touch"
+      }
+    },
+    "page": {
+      "comingSoon": "This page is coming soon."
+    },
+    "contact": {
+      "intro": "Questions about the wedding, travel, or anything else? Reach either of us directly, or write to our joint wedding email.",
+      "phone": "Phone",
+      "wechat": "WeChat",
+      "email": "Email",
+      "joint": "Joint wedding email",
+      "jointNote": "Reaches us both"
+    },
+    "footer": {
+      "note": "Made with love"
+    },
+    "saveTheDate": {
+      "title": "Save the Date",
+      "description": "Save the date for our Chinese wedding banquet in 2027.",
+      "eyebrow": "A little something for you",
+      "heading": "We’re getting married",
+      "hint": "Tap a card to take it out",
+      "close": "Tap anywhere to put it back",
+      "website": "Visit our wedding website",
+      "photo": {
+        "label": "Take out the photo",
+        "alt": "The two of us"
+      },
+      "date": {
+        "label": "Take out the save the date",
+        "title": "Save the Date",
+        "lead": "for the wedding banquet of",
+        "lunar": "Lunar",
+        "almanac": { "year": "Year", "month": "Month", "day": "Day", "clash": "Clash" },
+        "elements": ["Wood", "Fire", "Earth", "Metal", "Water"],
+        "animals": ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"],
+        "note": "More details to follow"
+      },
+      "menu": {
+        "label": "Take out the guest check",
+        "title": "Guest Check",
+        "fields": {
+          "date": "Date",
+          "table": "Table",
+          "guests": "Guests",
+          "server": "Server",
+          "checkNumber": "Check Number"
+        },
+        "tagline": "We would love to see you there",
+        "items": [
+          {
+            "qty": "1",
+            "text": "Restaurant name"
+          },
+          {
+            "qty": "",
+            "text": "Street address"
+          },
+          {
+            "qty": "",
+            "text": "City, Country"
+          },
+          {
+            "qty": "10",
+            "text": "Courses, family style"
+          },
+          {
+            "qty": "∞",
+            "text": "Toasts"
+          }
+        ],
+        "tax": "Tax",
+        "total": "Total",
+        "thanks": "Thank you. Please come hungry."
+      }
+    }
+  },
+  "cn": {
+    "year": "2027",
+    "meta": {
+      "description": "Join us for our Chinese wedding banquet in 2027."
+    },
+    "language": {
+      "label": "Language",
+      "en": "EN",
+      "cn": "中文"
+    },
+    "menu": {
+      "label": "Main",
+      "toggle": "Menu"
+    },
+    "nav": {
+      "home": "Home",
+      "ourStory": "Our Story",
+      "schedule": "Schedule",
+      "travel": "Travel",
+      "dressCode": "Dress Code",
+      "faq": "FAQ",
+      "registry": "Registry",
+      "rsvp": "RSVP",
+      "contact": "Contact"
+    },
+    "home": {
+      "hero": {
+        "eyebrowAccent": "婚宴",
+        "eyebrow": "A Chinese Wedding Banquet",
+        "lede": "Join us for an evening of family, ten courses, and far too many toasts as we celebrate our marriage.",
+        "dateTba": "Date & venue to be announced",
+        "rsvp": "RSVP",
+        "story": "Our Story",
+        "photoAlt": "The two of us"
+      },
+      "story": {
+        "eyebrow": "Our Story",
+        "title": "A little about us",
+        "chapters": {
+          "howWeMet": "How we met",
+          "lifeTogether": "Our life together",
+          "proposal": "The proposal"
+        },
+        "link": "Read our story"
+      },
+      "schedule": {
+        "eyebrow": "Schedule",
+        "title": "The evening at a glance",
+        "intro": "The full timeline will be shared closer to the day.",
+        "items": [
+          {
+            "time": "Time TBA",
+            "title": "Guest arrival"
+          },
+          {
+            "time": "Time TBA",
+            "title": "Banquet dinner"
+          },
+          {
+            "time": "Time TBA",
+            "title": "Toasts & celebration"
+          }
+        ],
+        "link": "Full schedule"
+      },
+      "travel": {
+        "eyebrow": "Travel",
+        "title": "Getting there",
+        "items": [
+          {
+            "title": "The venue",
+            "text": "To be announced"
+          },
+          {
+            "title": "Getting around",
+            "text": "Directions & parking coming soon"
+          },
+          {
+            "title": "Where to stay",
+            "text": "Hotel suggestions coming soon"
+          }
+        ],
+        "link": "Travel details"
+      },
+      "rsvp": {
+        "eyebrow": "Kindly reply",
+        "title": "Will you join us at the table?",
+        "button": "RSVP"
+      },
+      "contact": {
+        "eyebrow": "Contact",
+        "title": "Questions?",
+        "text": "We're happy to help with anything you need before the big day.",
+        "link": "Get in touch"
+      }
+    },
+    "page": {
+      "comingSoon": "This page is coming soon."
+    },
+    "contact": {
+      "intro": "Questions about the wedding, travel, or anything else? Reach either of us directly, or write to our joint wedding email.",
+      "phone": "Phone",
+      "wechat": "WeChat",
+      "email": "Email",
+      "joint": "Joint wedding email",
+      "jointNote": "Reaches us both"
+    },
+    "footer": {
+      "note": "Made with love"
+    },
+    "saveTheDate": {
+      "title": "Save the Date",
+      "description": "Save the date for our Chinese wedding banquet in 2027.",
+      "eyebrow": "A little something for you",
+      "heading": "We’re getting married",
+      "hint": "Tap a card to take it out",
+      "close": "Tap anywhere to put it back",
+      "website": "Visit our wedding website",
+      "photo": {
+        "label": "Take out the photo",
+        "alt": "The two of us"
+      },
+      "date": {
+        "label": "Take out the save the date",
+        "title": "Save the Date",
+        "lead": "for the wedding banquet of",
+        "lunar": "Lunar",
+        "almanac": { "year": "Year", "month": "Month", "day": "Day", "clash": "Clash" },
+        "elements": ["Wood", "Fire", "Earth", "Metal", "Water"],
+        "animals": ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"],
+        "note": "More details to follow"
+      },
+      "menu": {
+        "label": "Take out the guest check",
+        "title": "Guest Check",
+        "fields": {
+          "date": "Date",
+          "table": "Table",
+          "guests": "Guests",
+          "server": "Server",
+          "checkNumber": "Check Number"
+        },
+        "tagline": "We would love to see you there",
+        "items": [
+          {
+            "qty": "1",
+            "text": "Restaurant name"
+          },
+          {
+            "qty": "",
+            "text": "Street address"
+          },
+          {
+            "qty": "",
+            "text": "City, Country"
+          },
+          {
+            "qty": "10",
+            "text": "Courses, family style"
+          },
+          {
+            "qty": "∞",
+            "text": "Toasts"
+          }
+        ],
+        "tax": "Tax",
+        "total": "Total",
+        "thanks": "Thank you. Please come hungry."
+      }
+    }
+  }
+}

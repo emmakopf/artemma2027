@@ -1,0 +1,524 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getDictionary, type Lang } from '../../i18n';
+import plumBlossoms from '../../assets/save-the-date/plum-blossoms.png';
+import papercut from '../../assets/save-the-date/papercut.png';
+import PhotoCard from './PhotoCard.astro';
+import DateCard from './DateCard.astro';
+import MenuCard from './MenuCard.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang).saveTheDate;
+// The paper-cut is a white silhouette; it's used as a mask so CSS picks its colour.
+const papercutMask = await getImage({ src: papercut, format: 'webp', width: 480 });
+---
+
+<div class="stage">
+  <div class="envelope" data-envelope>
+    <div class="inside" aria-hidden="true"></div>
+    <div class="flap" aria-hidden="true">
+      <div class="flap-face flap-outer"></div>
+      <div class="flap-face flap-inner"></div>
+    </div>
+
+    <div class="insert insert--painting" aria-hidden="true">
+      <Image class="insert-art" src={plumBlossoms} alt="" widths={[260, 520]} sizes="(min-width: 560px) 250px, 46vw" />
+    </div>
+    <div class="insert insert--papercut" aria-hidden="true">
+      <div
+        class="insert-art"
+        style={{ '--mask': `url(${papercutMask.src})`, aspectRatio: `${papercut.width} / ${papercut.height}` }}
+      >
+      </div>
+    </div>
+
+    <div class="card card--photo" data-card>
+      <button class="card-hit" type="button" aria-expanded="false" aria-controls="std-photo" aria-label={t.photo.label}
+      ></button>
+      <div class="face"><div class="print"><PhotoCard lang={lang} id="std-photo" /></div></div>
+    </div>
+    <div class="card card--date" data-card>
+      <button class="card-hit" type="button" aria-expanded="false" aria-controls="std-date" aria-label={t.date.label}
+      ></button>
+      <div class="face"><div class="print"><DateCard lang={lang} id="std-date" /></div></div>
+    </div>
+    <div class="card card--menu" data-card>
+      <button class="card-hit" type="button" aria-expanded="false" aria-controls="std-menu" aria-label={t.menu.label}
+      ></button>
+      <div class="face"><div class="print"><MenuCard lang={lang} id="std-menu" /></div></div>
+    </div>
+
+    <svg class="pocket" viewBox="0 0 84 56" aria-hidden="true">
+      <path class="pocket-sides" d="M0 0 42 31 84 0V56H0Z"></path>
+      <path class="pocket-bottom" d="M0 56 40.4 31.9Q42 30.9 43.6 31.9L84 56Z"></path>
+    </svg>
+    <span class="wax" aria-hidden="true">囍</span>
+
+    <div class="scrim" data-scrim>
+      <p class="scrim-hint">{t.close}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Pose = { translate: string; rotate: string; scale: string; zIndex: string };
+  type State = 'in' | 'opening' | 'out' | 'closing';
+
+  const envelope = document.querySelector<HTMLElement>('[data-envelope]')!;
+  const scrim = envelope.querySelector<HTMLElement>('[data-scrim]')!;
+  const cards = Array.from(envelope.querySelectorAll<HTMLElement>('[data-card]'));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const DURATION = 1100;
+  const OUT_Z = '30';
+  const EDGE = 16; // px clear around a card that's out
+  const HINT_SPACE = 64; // px clear below it, for the "put it back" hint
+  const MAX_WIDTH = 460;
+  const MAX_HEIGHT = 640;
+
+  const states = new Map<HTMLElement, State>(cards.map((card) => [card, 'in']));
+  const running = new Map<HTMLElement, Animation>();
+
+  const isOpen = (card: HTMLElement) => ['opening', 'out'].includes(states.get(card)!);
+
+  function restPose(card: HTMLElement): Pose {
+    const style = getComputedStyle(card);
+    return {
+      translate: '0px 0px',
+      rotate: style.getPropertyValue('--tilt').trim(),
+      scale: '1',
+      zIndex: style.getPropertyValue('--z').trim(),
+    };
+  }
+
+  // Lifted straight up until its bottom edge clears the envelope.
+  function risenPose(card: HTMLElement): Pose {
+    const lift = card.offsetTop + card.offsetHeight + envelope.offsetHeight * 0.12;
+    return { ...restPose(card), translate: `0px ${-lift}px` };
+  }
+
+  const room = () => ({ width: innerWidth - EDGE * 2, height: innerHeight - EDGE - HINT_SPACE });
+
+  // How much a card is enlarged when it's out: as large as fits.
+  function outScale(card: HTMLElement) {
+    const { offsetWidth: width, offsetHeight: height } = card;
+    const { width: roomWidth, height: roomHeight } = room();
+    return Math.min(roomWidth / width, roomHeight / height, MAX_WIDTH / width, MAX_HEIGHT / height);
+  }
+
+  // Upright and centred in the viewport.
+  function outPose(card: HTMLElement): Pose {
+    const box = envelope.getBoundingClientRect();
+    const { offsetLeft, offsetTop, offsetWidth: width, offsetHeight: height } = card;
+    const x = innerWidth / 2 - (box.left + offsetLeft + width / 2);
+    const y = EDGE + room().height / 2 - (box.top + offsetTop + height / 2);
+    return { translate: `${x}px ${y}px`, rotate: '0deg', scale: String(outScale(card)), zIndex: OUT_Z };
+  }
+
+  // Lay the card out at the size it's shown when out (see .print), so it's drawn 1:1 there.
+  // Not done on load: WebKit can run this script before the stylesheets apply.
+  function fitPrint(card: HTMLElement) {
+    card.style.setProperty('--out-scale', String(outScale(card)));
+  }
+
+  // Up out of the envelope behind the front pocket, then forward and into the middle.
+  function keyframes(card: HTMLElement): Keyframe[] {
+    const risen = risenPose(card);
+    return [
+      { ...restPose(card), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+      { ...risen, offset: 0.42 },
+      { ...risen, zIndex: OUT_Z, offset: 0.43, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      outPose(card),
+    ];
+  }
+
+  function play(card: HTMLElement, open: boolean) {
+    if (isOpen(card) === open) return;
+
+    let animation = running.get(card);
+    if (animation) {
+      animation.reverse();
+    } else {
+      card.style.removeProperty('translate');
+      card.style.removeProperty('rotate');
+      card.style.removeProperty('scale');
+      card.style.removeProperty('z-index');
+      fitPrint(card);
+      animation = card.animate(keyframes(card), { duration: reducedMotion.matches ? 0 : DURATION, fill: 'both' });
+      if (!open) animation.reverse();
+      animation.onfinish = () => settle(card);
+      running.set(card, animation);
+    }
+
+    states.set(card, open ? 'opening' : 'closing');
+    sync();
+  }
+
+  function settle(card: HTMLElement) {
+    const animation = running.get(card)!;
+    running.delete(card);
+    if (states.get(card) === 'opening') {
+      // Keep the final pose as plain styles so the enlarged card re-renders crisply.
+      animation.commitStyles();
+      states.set(card, 'out');
+    } else {
+      states.set(card, 'in');
+    }
+    animation.cancel();
+  }
+
+  function sync() {
+    const anyOpen = cards.some(isOpen);
+    envelope.toggleAttribute('data-open', anyOpen);
+    document.documentElement.classList.toggle('no-scroll', anyOpen);
+    for (const card of cards) {
+      card.querySelector('.card-hit')!.setAttribute('aria-expanded', String(isOpen(card)));
+    }
+  }
+
+  const closeAll = () => cards.forEach((card) => play(card, false));
+
+  for (const card of cards) {
+    card.querySelector('.card-hit')!.addEventListener('click', () => {
+      const opening = !isOpen(card);
+      closeAll();
+      if (opening) play(card, true);
+    });
+  }
+
+  scrim.addEventListener('click', closeAll);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeAll();
+  });
+
+  addEventListener('resize', () => {
+    for (const card of cards) {
+      fitPrint(card);
+      const animation = running.get(card);
+      if (animation) (animation.effect as KeyframeEffect).setKeyframes(keyframes(card));
+      else if (states.get(card) === 'out') Object.assign(card.style, outPose(card));
+    }
+  });
+</script>
+
+<style>
+  /*
+   * Everything is drawn in --u, 1% of the stage width, so the envelope scales as one piece.
+   * The stage is sized from the viewport (not a container query) because container queries
+   * would trap the fixed scrim and the card that's out inside the stage.
+   */
+  .stage {
+    --stage-width: min(100vw - 40px, 520px, max(300px, (100svh - 300px) * 1.05));
+    --stage-u: calc(var(--stage-width) / 100);
+    --u: var(--stage-u);
+    --liner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17V3H17V14H6V6H14V11' fill='none' stroke='%23f7f1e8' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E")
+      0 0 / calc(5 * var(--u)) var(--blue);
+    --envelope-dark: #6a2328;
+
+    width: var(--stage-width);
+  }
+
+  .envelope {
+    position: relative;
+    isolation: isolate;
+    width: calc(84 * var(--u));
+    height: calc(56 * var(--u));
+    margin: calc(36 * var(--u)) auto calc(4 * var(--u));
+  }
+
+  .inside {
+    position: absolute;
+    inset: 0;
+    border: calc(1.4 * var(--u)) solid var(--envelope-dark);
+    border-radius: calc(0.8 * var(--u));
+    background: var(--liner);
+    box-shadow: 0 calc(1.6 * var(--u)) calc(4 * var(--u)) rgb(49 44 48 / 0.3);
+  }
+
+  /* The flap starts closed and swings open; it moves behind the cards once it passes upright. */
+  .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: calc(34 * var(--u));
+    transform: perspective(calc(120 * var(--u))) rotateX(180deg);
+    transform-origin: top;
+    transform-style: preserve-3d;
+    animation: flap-open 0.9s 0.45s ease-in-out backwards;
+  }
+
+  @keyframes flap-open {
+    from {
+      transform: perspective(calc(120 * var(--u))) rotateX(0deg);
+      z-index: 12;
+    }
+    50% {
+      z-index: 12;
+    }
+    50.01% {
+      z-index: 1;
+    }
+  }
+
+  .flap-face {
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .flap-outer {
+    background: #6e252b;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .flap-inner {
+    background: var(--envelope-dark);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    transform: rotateX(180deg);
+  }
+
+  .flap-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--liner);
+    clip-path: polygon(50% 12%, 94% 100%, 6% 100%);
+  }
+
+  /* Cards: position, size and tilt in --u, tucked inside until the flap is open */
+  .card {
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    z-index: var(--z);
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+    rotate: var(--tilt);
+    animation: card-rise 0.9s var(--delay) cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+
+  @keyframes card-rise {
+    from {
+      translate: 0 calc((3 - var(--y)) * var(--u));
+    }
+  }
+
+  /* The frame outline is 479 x 611. */
+  .card--photo {
+    --x: 3;
+    --y: -12;
+    --w: 31;
+    --h: 39.5;
+    --tilt: -7deg;
+    --z: 4;
+    --delay: 1.15s;
+  }
+
+  .card--date {
+    --x: 26;
+    --y: -22;
+    --w: 38;
+    --h: 51;
+    --tilt: 1.5deg;
+    --z: 3;
+    --delay: 1s;
+  }
+
+  .card--menu {
+    --x: 55;
+    --y: -20;
+    --w: 27;
+    --h: 50;
+    --tilt: 4deg;
+    --z: 5;
+    --delay: 1.3s;
+  }
+
+  /*
+   * Decorative inserts tucked behind the cards. Each layer spans the envelope and is clipped
+   * to everything above its mouth plus its inside, so the art never pokes out below while it rises.
+   */
+  .insert {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    clip-path: polygon(-100% -300%, 200% -300%, 200% 0, 100% 0, 100% 100%, 0 100%, 0 0, -100% 0);
+    pointer-events: none;
+  }
+
+  .insert-art {
+    display: block;
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: auto;
+    rotate: var(--tilt);
+    filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.5 * var(--u)) rgb(49 44 48 / 0.25));
+    animation: card-rise 1s var(--delay) cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+
+  .insert--painting .insert-art {
+    --x: 36;
+    --y: -35;
+    --w: 48;
+    --tilt: 5deg;
+    --delay: 0.9s;
+  }
+
+  /* Masked on a pseudo-element so the drop-shadow on the art still shows. */
+  .insert--papercut .insert-art {
+    --x: 1;
+    --y: -33;
+    --w: 27;
+    --tilt: -10deg;
+    --delay: 0.95s;
+  }
+
+  .insert--papercut .insert-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--burgundy);
+    mask: var(--mask) center / contain no-repeat;
+  }
+
+  .card-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .card-hit:focus-visible {
+    outline: 2px solid var(--olive);
+    outline-offset: 3px;
+  }
+
+  .face {
+    height: 100%;
+    transition: translate 0.3s ease;
+  }
+
+  /*
+   * Each card is laid out at the size it's shown when out (--out-scale, set by the script
+   * when the card is first taken out; 3x until then) and scaled down to fit the envelope. Enlarged, it's then drawn 1:1, so its text is sharp
+   * and its 1px rules land on whole pixels; shown any smaller, Firefox drops some of them.
+   *
+   * The shadow is a drop-shadow, not a box-shadow, so it follows the guest check's torn
+   * edge and the photo frame's outline. It goes on this layer because Firefox draws a filter
+   * at the size of the element it's on, then scales the result.
+   */
+  .print {
+    --k: var(--out-scale, 3);
+    --u: calc(var(--k) * var(--stage-u));
+
+    width: calc(var(--k) * 100%);
+    height: calc(var(--k) * 100%);
+    filter: drop-shadow(0 calc(0.4 * var(--u)) calc(0.7 * var(--u)) rgb(49 44 48 / 0.22));
+    scale: calc(1 / var(--k));
+    transform-origin: 0 0;
+  }
+
+  @media (hover: hover) {
+    .envelope:not([data-open]) .card:hover .face {
+      translate: 0 calc(-2 * var(--u));
+    }
+  }
+
+  .pocket {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    clip-path: inset(0 round calc(0.8 * var(--u)));
+    filter: drop-shadow(0 calc(-0.3 * var(--u)) calc(0.5 * var(--u)) rgb(40 12 16 / 0.35));
+  }
+
+  .pocket-sides {
+    fill: var(--burgundy);
+  }
+
+  .pocket-bottom {
+    fill: #812e35;
+    stroke: rgb(40 12 16 / 0.3);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .wax {
+    display: grid;
+    position: absolute;
+    top: calc(31 * var(--u));
+    left: 50%;
+    z-index: 13;
+    place-items: center;
+    width: calc(11 * var(--u));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #8b9040, var(--olive) 55%, #5b5e1f);
+    box-shadow: 0 calc(0.5 * var(--u)) calc(1.2 * var(--u)) rgb(30 20 10 / 0.35);
+    color: var(--paper);
+    font: 700 calc(5 * var(--u)) / 1 var(--font-cjk);
+    translate: -50% -50%;
+  }
+
+  .wax::before {
+    content: '';
+    position: absolute;
+    inset: calc(1.1 * var(--u));
+    border: 1px solid rgb(247 241 232 / 0.5);
+    border-radius: 50%;
+  }
+
+  .scrim {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 20px 24px;
+    background: rgb(232 220 204 / 0.88);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0s 0.3s;
+  }
+
+  .envelope[data-open] .scrim {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s 0.35s, visibility 0s 0.35s;
+  }
+
+  .scrim-hint {
+    color: var(--burgundy);
+    font: 500 0.72rem / 1.4 var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flap,
+    .insert-art,
+    .card {
+      animation: none;
+    }
+
+    .face {
+      transition: none;
+    }
+  }
+</style>

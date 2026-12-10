@@ -1,0 +1,64 @@
+---
+import { getDictionary, type Lang } from '../../i18n';
+import { PHOTOS } from '../../site';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const t = getDictionary(lang).saveTheDate.photo;
+---
+
+<figure class="frame" id={id}>
+  <div class="window">
+    <img src={PHOTOS.saveTheDate} alt={t.alt} width="800" height="800" />
+  </div>
+</figure>
+
+<style>
+  /*
+   * An olive die-cut frame with the photo set into a smaller window of the same shape.
+   * Each layer is masked with the traced outline (an SVG, so its edge stays sharp when the
+   * card is enlarged) and inset by the same absolute amount on every side. The outline
+   * is 479 x 611, so horizontal insets are a share of 479 and vertical ones of 611.
+   */
+  .frame {
+    --shape: url('../../assets/save-the-date/photo-frame.svg') center / 100% 100% no-repeat;
+    --rim: #f4efe4;
+
+    position: relative;
+    height: 100%;
+    margin: 0;
+    background: var(--rim);
+    mask: var(--shape);
+  }
+
+  /* The olive felt, inset to leave a thin pale rim where the paper was cut. */
+  .frame::before {
+    content: '';
+    position: absolute;
+    inset: 0.42% 0.52%;
+    background: url('../../assets/save-the-date/photo-frame-texture.webp') center / 100% 100%;
+    mask: var(--shape);
+  }
+
+  /* A 40-unit olive border around the window, which has its own pale rim. */
+  .window {
+    position: absolute;
+    inset: 6.54% 8.35%;
+    background: var(--rim);
+    mask: var(--shape);
+  }
+
+  .window img {
+    position: absolute;
+    top: 0.57%;
+    left: 0.75%;
+    width: 98.5%;
+    height: 98.86%;
+    object-fit: cover;
+    mask: var(--shape);
+  }
+</style>

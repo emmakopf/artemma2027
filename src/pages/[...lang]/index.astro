@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/home/Hero.astro';
+import StoryPreview from '../../components/home/StoryPreview.astro';
+import SchedulePreview from '../../components/home/SchedulePreview.astro';
+import TravelPreview from '../../components/home/TravelPreview.astro';
+import RsvpBand from '../../components/home/RsvpBand.astro';
+import ContactPreview from '../../components/home/ContactPreview.astro';
+import { getLangStaticPaths, type Lang } from '../../i18n';
+
+export const getStaticPaths = getLangStaticPaths;
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<Base lang={lang} page="home">
+  <Hero lang={lang} />
+  <StoryPreview lang={lang} />
+  <SchedulePreview lang={lang} />
+  <TravelPreview lang={lang} />
+  <RsvpBand lang={lang} />
+  <ContactPreview lang={lang} />
+</Base>

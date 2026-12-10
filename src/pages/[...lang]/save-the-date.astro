@@ -1,0 +1,151 @@
+---
+import Document from '../../layouts/Document.astro';
+import Envelope from '../../components/save-the-date/Envelope.astro';
+import { HTML_LANG, LANGS, getDictionary, getLangStaticPaths, localizePath, type Lang } from '../../i18n';
+import { COUPLE, PAGE_PATHS, SAVE_THE_DATE_PATH } from '../../site';
+
+export const getStaticPaths = getLangStaticPaths;
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dictionary = getDictionary(lang);
+const t = dictionary.saveTheDate;
+const home = localizePath(lang, PAGE_PATHS.home);
+---
+
+<Document lang={lang} title={`${t.title} · ${COUPLE.first} & ${COUPLE.second}`} description={t.description}>
+  <header class="top">
+    <a class="brand" href={home}>
+      <span class="seal" aria-hidden="true">囍</span>
+      <span class="brand-names">{COUPLE.first}<em>&amp;</em>{COUPLE.second}</span>
+    </a>
+    <div class="lang-switch" role="group" aria-label={dictionary.language.label}>
+      {
+        LANGS.map((option) => (
+          <a
+            href={localizePath(option, SAVE_THE_DATE_PATH)}
+            lang={HTML_LANG[option]}
+            hreflang={HTML_LANG[option]}
+            aria-current={option === lang ? 'true' : undefined}
+          >
+            {dictionary.language[option]}
+          </a>
+        ))
+      }
+    </div>
+  </header>
+
+  <main class="main">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1 class="heading">{t.heading}</h1>
+    <Envelope lang={lang} />
+    <p class="hint">{t.hint}</p>
+    <a class="text-link" href={home}>{t.website}</a>
+  </main>
+</Document>
+
+<style>
+  /* Keeps the layout still when a card is out and page scrolling is locked */
+  :global(html) {
+    scrollbar-gutter: stable;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .seal {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+
+  .brand-names {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .brand-names em {
+    margin: 0 0.15em;
+    color: var(--olive);
+    font-style: italic;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .lang-switch {
+    display: flex;
+    gap: 2px;
+  }
+
+  .lang-switch a {
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: rgb(49 44 48 / 0.55);
+    font: 500 0.75rem var(--font-sans);
+    letter-spacing: 0.12em;
+    transition: color 0.2s;
+  }
+
+  .lang-switch a:hover,
+  .lang-switch a[aria-current='true'] {
+    color: var(--burgundy);
+  }
+
+  .lang-switch a[aria-current='true'] {
+    box-shadow: inset 0 0 0 1px rgb(119 40 46 / 0.45);
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 20px 48px;
+    text-align: center;
+  }
+
+  .heading {
+    margin-top: 12px;
+    color: var(--burgundy);
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.05;
+  }
+
+  .hint {
+    color: rgb(49 44 48 / 0.7);
+    font: 500 0.72rem / 1.4 var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .text-link {
+    margin-top: 28px;
+  }
+
+  @media (min-width: 720px) {
+    .top {
+      padding: 22px 32px;
+    }
+
+    .brand-names {
+      font-size: 1.15rem;
+    }
+  }
+</style>

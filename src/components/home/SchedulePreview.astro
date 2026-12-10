@@ -1,0 +1,106 @@
+---
+import { getDictionary, localizePath, type Lang } from '../../i18n';
+import { PAGE_PATHS } from '../../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang).home.schedule;
+---
+
+<section class="schedule section">
+  <div class="intro">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h2 class="section-title">{t.title}</h2>
+    <p class="text">{t.intro}</p>
+    <a class="text-link" href={localizePath(lang, PAGE_PATHS.schedule)}>{t.link}</a>
+  </div>
+
+  <ol class="timeline">
+    {
+      t.items.map((item) => (
+        <li>
+          <span class="time">{item.time}</span>
+          <span class="event">{item.title}</span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .schedule {
+    display: grid;
+    align-items: center;
+    gap: 40px;
+    background: var(--blue);
+  }
+
+  .intro {
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: var(--ink);
+  }
+
+  .text {
+    margin-bottom: 30px;
+    font-size: 1.3rem;
+    font-style: italic;
+  }
+
+  .timeline {
+    width: min(100%, 440px);
+    margin-inline: auto;
+    border-left: 1px solid rgb(49 44 48 / 0.35);
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 16px 0 16px 32px;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    background: var(--burgundy);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .time {
+    display: block;
+    font: 500 0.72rem var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .event {
+    display: block;
+    color: var(--burgundy);
+    font-size: 1.9rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 860px) {
+    .schedule {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 64px;
+    }
+
+    .intro {
+      text-align: left;
+    }
+
+    .timeline {
+      margin-inline: 0 auto;
+    }
+  }
+</style>

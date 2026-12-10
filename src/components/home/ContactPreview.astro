@@ -1,0 +1,31 @@
+---
+import { getDictionary, localizePath, type Lang } from '../../i18n';
+import { PAGE_PATHS } from '../../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang).home.contact;
+---
+
+<section class="contact section">
+  <p class="eyebrow">{t.eyebrow}</p>
+  <h2 class="section-title">{t.title}</h2>
+  <p class="text">{t.text}</p>
+  <a class="text-link" href={localizePath(lang, PAGE_PATHS.contact)}>{t.link}</a>
+</section>
+
+<style>
+  .contact {
+    text-align: center;
+  }
+
+  .text {
+    max-width: 30em;
+    margin: 0 auto 30px;
+    font-size: 1.3rem;
+    font-style: italic;
+  }
+</style>

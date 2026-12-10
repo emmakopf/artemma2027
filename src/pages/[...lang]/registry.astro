@@ -1,0 +1,14 @@
+---
+import BlankPage from '../../components/BlankPage.astro';
+import { getLangStaticPaths, type Lang } from '../../i18n';
+
+export const getStaticPaths = getLangStaticPaths;
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<BlankPage lang={lang} page="registry" />

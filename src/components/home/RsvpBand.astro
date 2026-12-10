@@ -1,0 +1,56 @@
+---
+import { getDictionary, localizePath, type Lang } from '../../i18n';
+import { PAGE_PATHS } from '../../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang).home.rsvp;
+---
+
+<section class="rsvp section">
+  <span class="watermark" aria-hidden="true">囍</span>
+  <p class="eyebrow">{t.eyebrow}</p>
+  <h2 class="title">{t.title}</h2>
+  <a class="btn btn--light" href={localizePath(lang, PAGE_PATHS.rsvp)}>{t.button}</a>
+</section>
+
+<style>
+  .rsvp {
+    position: relative;
+    overflow: hidden;
+    background: var(--burgundy);
+    color: var(--cream);
+    text-align: center;
+  }
+
+  .rsvp > :not(.watermark) {
+    position: relative;
+  }
+
+  .watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-family: var(--font-cjk);
+    font-size: clamp(16rem, 40vw, 26rem);
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.07;
+    transform: translate(-50%, -50%);
+  }
+
+  .eyebrow {
+    color: var(--blue);
+  }
+
+  .title {
+    margin: 16px 0 36px;
+    font-size: clamp(2.5rem, 5.5vw, 4rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+</style>

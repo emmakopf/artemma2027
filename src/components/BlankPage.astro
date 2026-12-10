@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import { getDictionary, type Lang } from '../i18n';
+import type { PageKey } from '../site';
+
+interface Props {
+  lang: Lang;
+  page: Exclude<PageKey, 'home'>;
+}
+
+const { lang, page } = Astro.props;
+const t = getDictionary(lang);
+---
+
+<Base lang={lang} page={page}>
+  <PageHead lang={lang} page={page} />
+  <p class="coming-soon">{t.page.comingSoon}</p>
+</Base>
+
+<style>
+  .coming-soon {
+    margin: 0 var(--gutter) clamp(64px, 9vw, 110px);
+    padding: clamp(64px, 10vw, 120px) 24px;
+    border: 1.5px dashed rgb(49 44 48 / 0.3);
+    border-radius: 8px;
+    color: rgb(49 44 48 / 0.7);
+    font-size: 1.5rem;
+    font-style: italic;
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,295 @@
+---
+import { HTML_LANG, getDictionary, type Lang } from '../../i18n';
+import { WEDDING_DATE } from '../../site';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const t = getDictionary(lang).saveTheDate.menu;
+
+// The check number is the wedding date as MMDDYY.
+const [year, month, day] = WEDDING_DATE.split('-');
+const checkNumber = `${month}${day}${year.slice(-2)}`;
+const shortDate = new Intl.DateTimeFormat(HTML_LANG[lang], {
+  year: '2-digit',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'UTC',
+}).format(new Date(`${WEDDING_DATE}T00:00:00Z`));
+
+const fields = [
+  { label: t.fields.date, value: shortDate },
+  { label: t.fields.table, value: '' },
+  { label: t.fields.guests, value: '' },
+  { label: t.fields.server, value: '' },
+];
+
+// Ten ruled lines: the items, blank lines, then tax and total.
+type Row = [qty: string, item: string, label: string, amount: string];
+const ROWS = 10;
+const rows: Row[] = [
+  ...t.items.map((item): Row => [item.qty, item.text, '', '']),
+  ...Array.from({ length: Math.max(0, ROWS - t.items.length - 2) }, (): Row => ['', '', '', '']),
+  ['', '', t.tax, ''],
+  ['', '', t.total, '囍'],
+];
+
+// A ragged top edge, as if the check was torn off its pad. Seeded, so every build tears it the same way.
+// Returns two outlines: the outer one for the pale fibres the tear exposes, and the paper's own edge just below.
+function tornEdge(seed: number) {
+  let state = seed;
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+  const edge: { x: number; y: number; fibres: number }[] = [];
+  for (let x = 0; x < 100; x += 0.8 + random() * 1.4) {
+    edge.push({ x, y: 0.6 + 0.6 * (1 + Math.sin(x / 6 + seed)) + random() * 1.3, fibres: 0.2 + random() * 0.6 });
+  }
+  edge.push({ x: 100, y: 1.4, fibres: 0.4 });
+  const outline = (fibres: boolean) =>
+    `polygon(${edge
+      .map((point) => `${point.x.toFixed(2)}% ${(point.y + (fibres ? 0 : point.fibres)).toFixed(2)}%`)
+      .join(', ')}, 100% 100%, 0% 100%)`;
+  return { fibres: outline(true), paper: outline(false) };
+}
+
+const tear = tornEdge(7);
+---
+
+<article class="sheet" id={id} style={{ clipPath: tear.fibres }}>
+  <div class="check" style={{ clipPath: tear.paper }}>
+    <h2 class="title">{t.title}</h2>
+
+    {
+      ['head', 'stub'].map((part) => (
+        <dl class:list={['fields', part]} aria-hidden={part === 'stub' ? 'true' : undefined}>
+          {fields.map((field) => (
+            <div class="field">
+              <dt>{field.label}</dt>
+              <dd class="written">{field.value}</dd>
+            </div>
+          ))}
+          <div class="field field--number">
+            <dt>{t.fields.checkNumber}</dt>
+            <dd class="number">{checkNumber}</dd>
+          </div>
+        </dl>
+      ))
+    }
+
+    <p class="tagline">{t.tagline}</p>
+
+    <div class="lines">{rows.flat().map((cell) => <span>{cell}</span>)}</div>
+
+    <p class="thanks">
+      <span class="mark" aria-hidden="true">囍</span>
+      {t.thanks}
+      <span class="mark" aria-hidden="true">囍</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  /* A diner guest check, sized in --u (1% of the envelope stage) so it scales with it. */
+  .sheet {
+    height: 100%;
+    background: #fbf8f1;
+  }
+
+  .check {
+    --line: rgb(119 40 46 / 0.45);
+
+    /* Soft creases: lit fractal noise, levelled so flat paper is white */
+    --crumple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 500' preserveAspectRatio='none'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .008' numOctaves='3' seed='11'/%3E%3CfeDiffuseLighting lighting-color='white' surfaceScale='4'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.16'/%3E%3CfeFuncG type='linear' slope='1.16'/%3E%3CfeFuncB type='linear' slope='1.16'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='270' height='500' filter='url(%23f)'/%3E%3C/svg%3E");
+    /* Fine fibre grain */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 500' preserveAspectRatio='none'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .2 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='270' height='500' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    height: 100%;
+    /* Extra top padding clears the torn edge */
+    padding: calc(2.9 * var(--u)) calc(1.6 * var(--u)) calc(1.5 * var(--u));
+    background: var(--paper);
+  }
+
+  /* Paper texture over everything, so the printed ink sits in the paper too */
+  .check::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 30%, rgb(90 60 30 / 0.08) 43%, rgb(255 255 255 / 0) 43.15%) /* fold */,
+      radial-gradient(ellipse 75% 60% at 50% 45%, transparent 55%, rgb(130 95 50 / 0.14)) /* aged edges */,
+      var(--grain) 0 0 / 100% 100%,
+      /* Oversized: Firefox lights the creases' edge pixels dark, which drew a line round the check */
+      var(--crumple) center / 104% 104%;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .title {
+    color: var(--burgundy);
+    font-size: calc(3.2 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 2fr;
+    margin: calc(1 * var(--u)) 0 0;
+    border: 1px solid var(--line);
+  }
+
+  /* The tear-off stub at the bottom repeats the header, below a perforation. */
+  .fields.stub {
+    position: relative;
+    order: 1;
+    margin-top: calc(1.3 * var(--u));
+  }
+
+  .fields.stub::before {
+    content: '';
+    position: absolute;
+    top: calc(-0.75 * var(--u));
+    right: calc(-1.6 * var(--u));
+    left: calc(-1.6 * var(--u));
+    border-top: 1px dashed var(--line);
+  }
+
+  .field {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .field--number {
+    border-right: 0;
+  }
+
+  dt {
+    padding: calc(0.25 * var(--u)) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--burgundy);
+    font-size: calc(0.8 * var(--u));
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  dd {
+    display: grid;
+    place-items: center;
+    min-height: calc(2.8 * var(--u));
+    margin: 0;
+  }
+
+  .number {
+    font: 500 calc(1.75 * var(--u)) / 1 var(--font-sans);
+    letter-spacing: 0.02em;
+  }
+
+  /* Filled in by hand */
+  .written,
+  .lines span:nth-child(4n + 1),
+  .lines span:nth-child(4n + 2) {
+    font-size: calc(1.5 * var(--u));
+    font-style: italic;
+  }
+
+  .written {
+    font-size: calc(0.95 * var(--u));
+  }
+
+  .tagline {
+    margin-top: calc(0.9 * var(--u));
+    padding: calc(0.45 * var(--u)) calc(0.4 * var(--u));
+    border: 1px solid var(--line);
+    font: 500 calc(0.82 * var(--u)) / 1.3 var(--font-sans);
+    letter-spacing: 0.14em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .lines {
+    display: grid;
+    grid-template-columns: calc(2.6 * var(--u)) 1fr calc(3.6 * var(--u)) calc(3.6 * var(--u));
+    grid-auto-rows: calc(2.4 * var(--u));
+    margin-top: calc(0.9 * var(--u));
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--blue) 55%, white);
+  }
+
+  .lines span {
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+    padding: 0 calc(0.4 * var(--u)) calc(0.3 * var(--u));
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .lines span:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .lines span:nth-last-child(-n + 4) {
+    border-bottom: 0;
+  }
+
+  .lines span:nth-child(4n + 1),
+  .lines span:nth-child(4n) {
+    justify-content: center;
+  }
+
+  /* Tax and total labels */
+  .lines span:nth-child(4n + 3) {
+    justify-content: flex-end;
+    color: var(--burgundy);
+    font-size: calc(0.85 * var(--u));
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .lines span:nth-child(4n) {
+    color: var(--burgundy);
+    font: 700 calc(1.3 * var(--u)) / 1 var(--font-cjk);
+  }
+
+  .thanks {
+    display: flex;
+    order: 2;
+    align-items: center;
+    justify-content: center;
+    gap: calc(0.6 * var(--u));
+    margin-top: auto;
+    padding-top: calc(0.8 * var(--u));
+    color: var(--burgundy);
+    font-size: calc(0.8 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: calc(1.7 * var(--u));
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font: 700 calc(0.85 * var(--u)) / 1 var(--font-cjk);
+  }
+</style>
